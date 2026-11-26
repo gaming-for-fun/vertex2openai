@@ -2,9 +2,9 @@ name: GHCR CI
 permissions: write-all
 on:
   push:
-    branches: [ "main" ]
+    branches: ["main"]
   pull_request:
-    branches: [ "main" ]
+    branches: ["main"]
   workflow_dispatch:
 
 jobs:
@@ -14,7 +14,7 @@ jobs:
     steps:
     - name: lowercase repository name
       run: echo "IMAGE_NAME=${GITHUB_REPOSITORY@L}" >> ${GITHUB_ENV}
-      
+
     - uses: actions/checkout@v4
 
     - name: Log in to GitHub Container Registry

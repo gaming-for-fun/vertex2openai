@@ -114,3 +114,9 @@ if os.path.isdir(STATIC_DIR):
 app.include_router(admin_api.router)
 app.include_router(models_api.router)
 app.include_router(chat_api.router)
+
+# ====== 本地启动入口（原始控制台） ======
+
+if __name__ == "__main__":
+    import uvicorn
+    uvicorn.run(app, host="0.0.0.0", port=7860)

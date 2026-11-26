@@ -76,6 +76,95 @@
     }, 2400);
   }
 
+  const MODELS_SOURCES = {
+    jsdelivr: { url: "https://cdn.jsdelivr.net/gh/bad-woman/vertex2openai@main/vertexModels.json", label: "jsdelivr" },
+    github: { url: "https://raw.githubusercontent.com/bad-woman/vertex2openai/main/vertexModels.json", label: "github" },
+  };
+
+  window.uploadModelsJson = async function () {
+    const input = $("modelUploadInput");
+    const hint = $("modelUploadHint");
+    const file = input && input.files && input.files[0];
+    if (!file) { showToast("请先选择 JSON 文件"); return; }
+    try {
+      const content = await file.text();
+      const response = await apiFetch("/api/models/upload", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ content }),
+      });
+      const data = await response.json();
+      if (!response.ok) { showToast(data.error || "上传失败"); return; }
+      if (hint) hint.textContent = `已更新，共 ${data.count} 个模型`;
+      input.value = "";
+      showToast(`已上传模型列表，共 ${data.count} 个模型`);
+      await loadParamsAndCaps();
+    } catch (error) {
+      showToast("上传请求失败：" + error.message);
+    }
+  };
+
+  window.downloadModelsSource = async function (sourceName) {
+    const source = MODELS_SOURCES[sourceName];
+    if (!source) { showToast("未知模型下载源"); return; }
+    try {
+      const response = await fetch(source.url, { cache: "no-store" });
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      const data = await response.json();
+      const models = data.models || data.vertex_express_models;
+      if (!Array.isArray(models)) throw new Error("JSON 结构不支持");
+      const href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2) + "\n"], { type: "application/json" }));
+      const link = document.createElement("a");
+      link.href = href; link.download = "vertexModels.json"; document.body.appendChild(link); link.click(); link.remove();
+      setTimeout(() => URL.revokeObjectURL(href), 1000);
+      showToast(`已从 ${source.label} 下载 vertexModels.json`);
+    } catch (error) { showToast(`${source.label} 下载失败：${error.message}`); }
+  };
+
+  function paintSkyStars(canvas) {
+    const width = canvas.clientWidth || 150;
+    const height = canvas.clientHeight || 52;
+    const scale = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.round(width * scale);
+    canvas.height = Math.round(height * scale);
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    ctx.setTransform(scale, 0, 0, scale, 0, 0);
+    ctx.clearRect(0, 0, width, height);
+    const stars = 48;
+    for (let i = 0; i < stars; i++) {
+      const x = 3 + Math.random() * (width - 6);
+      const y = 3 + Math.random() * (height - 6);
+      const radius = .25 + Math.random() * .75;
+      const alpha = .25 + Math.random() * .67;
+      const tint = Math.random() > .86 ? '255,240,204' : '218,232,255';
+      ctx.beginPath();
+      ctx.fillStyle = `rgba(${tint},${alpha})`;
+      ctx.arc(x, y, radius, 0, Math.PI * 2);
+      ctx.fill();
+      if (radius > .8) {
+        const glow = ctx.createRadialGradient(x, y, 0, x, y, 3.1);
+        glow.addColorStop(0, `rgba(${tint},${alpha * .18})`);
+        glow.addColorStop(1, 'rgba(90,120,195,0)');
+        ctx.fillStyle = glow;
+        ctx.fillRect(x - 3.1, y - 3.1, 6.2, 6.2);
+      }
+    }
+  }
+
+  const paintAllSkyStars = () => {
+    document.querySelectorAll(".sky-stars").forEach(canvas => paintSkyStars(canvas));
+  };
+  paintAllSkyStars();
+  ["sky-download-jsdelivr", "sky-download-github"].forEach(buttonId => {
+    const button = $(buttonId);
+    if (!button) return;
+    button.addEventListener("keydown", (event) => {
+      if (event.key !== " " && event.key !== "Enter") return;
+      event.preventDefault(); button.click();
+    });
+  });
+
   async function apiFetch(url, opts) {
     const r = await fetch(url, opts || {});
     if (r.status === 401) {

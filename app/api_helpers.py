@@ -117,7 +117,10 @@ def _safety_score_enabled() -> bool:
 
 
 def create_generation_config(request: OpenAIRequest) -> Dict[str, Any]:
-    config: Dict[str, Any] = {}
+    # 将 Gemini 函数调用原样交还 OpenAI 客户端，不改在 adapter 进程里执行。
+    config: Dict[str, Any] = {
+        "automatic_function_calling": {"disable": True},
+    }
 
     system_texts = []
     for msg in request.messages:

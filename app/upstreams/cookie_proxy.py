@@ -307,6 +307,23 @@ def _is_retryable_error(error_msg: str) -> bool:
         return False
     return any(kw in lower for kw in RETRYABLE_KEYWORDS)
 
+    transport_keywords = (
+        "server disconnected without sending a response",
+        "remoteprotocolerror",
+        "connection reset",
+        "connection aborted",
+        "connection closed",
+        "connection refused",
+        "network is unreachable",
+        "temporary failure",
+        "read error",
+        "write error",
+    )
+    return (
+        any(kw in lower for kw in RETRYABLE_KEYWORDS)
+        or any(kw in lower for kw in transport_keywords)
+    )
+
 
 class CookieAttemptError(Exception):
     """单次 Cookie 尝试失败异常，供外层跨通道重试器捕获判断。"""

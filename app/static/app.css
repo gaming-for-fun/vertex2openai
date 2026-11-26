@@ -2421,3 +2421,18 @@
   font-size: 11.5px;
   color: var(--text-secondary);
 }
+
+
+.star-download-stack { display:flex; flex-direction:row; align-items:center; gap:10px; flex-wrap:wrap; padding-top:4px; }
+.sky-button { display:inline-flex; position:relative; width:150px; height:52px; padding:0; overflow:hidden; isolation:isolate; border:1px solid #536890; border-radius:9px; background:#0b1024; color:transparent; box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 4px 16px rgba(21,38,76,.22); cursor:pointer; transition:filter .25s,box-shadow .25s,transform .25s; }
+.sky-button:hover { border-color:#9bb4e8; box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 0 19px rgba(111,150,235,.32),0 5px 18px rgba(21,38,76,.28); transform:translateY(-1px); }
+.sky-button:focus-visible { outline:3px solid rgba(154,176,255,.52); outline-offset:2px; }
+.sky-button:active { transform:translateY(0); }
+.sky-stars { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
+.sky-orbit { position:absolute; inset:5px; z-index:0; width:calc(100% - 10px); height:calc(100% - 10px); overflow:visible; fill:none; pointer-events:none; }
+.sky-orbit-halo { stroke-width:3.2; opacity:.24; }
+.sky-orbit-core { stroke-width:1.15; opacity:.9; }
+.sky-wisp { stroke-dasharray:30 86; animation:infiniteFlow 3.8s linear infinite; }
+.sky-wisp-glow { stroke-width:3.4; opacity:.22; stroke-dasharray:30 86; animation:infiniteFlow 3.8s linear infinite; }
+@keyframes infiniteFlow { from { stroke-dashoffset:0 } to { stroke-dashoffset:-116 } }
+@media (prefers-reduced-motion:reduce) { .sky-wisp,.sky-wisp-glow { animation:none; } .sky-button:hover { transform:none; } }

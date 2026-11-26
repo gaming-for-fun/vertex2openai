@@ -1,6 +1,7 @@
-import httpx
 import asyncio
 import json
+import os
+import httpx
 from pathlib import Path
 from typing import Any, List, Dict, Optional
 
@@ -15,6 +16,7 @@ FALLBACK_MODELS_CONFIG_URLS = [
 ]
 
 _LOCAL_MODEL_FILE_CANDIDATES = [
+    Path("/app/data/vertexModels.json"),
     Path.cwd() / "vertexModels.json",
     Path(__file__).resolve().parent / "vertexModels.json",
     Path(__file__).resolve().parent.parent / "vertexModels.json",
@@ -269,6 +271,10 @@ def get_cached_model_capability_override(model_name: str) -> Optional[Dict[str, 
 
 
 async def fetch_and_parse_models_config() -> Optional[Dict[str, Any]]:
+    if (app_config.MODELS_CONFIG_URL or "").strip().lower() == "local":
+        print("📦 [模型配置] MODELS_CONFIG_URL=local，使用本地模型列表。")
+        return _load_local_models_config()
+
     primary_url = app_config.MODELS_CONFIG_URL or DEFAULT_MODELS_CONFIG_URL
     urls_to_try = [primary_url]
     for fallback_url in FALLBACK_MODELS_CONFIG_URLS:
@@ -330,6 +336,32 @@ async def get_express_models() -> List[str]:
 async def get_model_categories() -> List[Dict[str, Any]]:
     config = await get_models_config()
     return config.get("categories", [])
+
+
+
+async def replace_models_config(data: object) -> Optional[Dict[str, Any]]:
+    """校验并原子写入模型列表，立即替换内存缓存。"""
+    normalized = _normalize_models_config(data)
+    if normalized is None:
+        return None
+    target = Path("/app/data/vertexModels.json") if Path("/app/data").is_dir() else Path(__file__).resolve().parent.parent / "vertexModels.json"
+    target.parent.mkdir(parents=True, exist_ok=True)
+    temporary = target.with_suffix(".json.tmp")
+    try:
+        with open(temporary, "w", encoding="utf-8") as stream:
+            json.dump(normalized, stream, ensure_ascii=False, indent=2)
+            stream.write(chr(10))
+            stream.flush()
+            os.fsync(stream.fileno())
+        os.replace(temporary, target)
+    except Exception as exc:
+        print(f"❌ [模型配置] 保存本地模型配置失败：{exc}")
+        return None
+    global _model_cache, _local_fallback_cache
+    async with _cache_lock:
+        _model_cache = normalized
+        _local_fallback_cache = normalized
+    return normalized
 
 
 async def refresh_models_config_cache() -> bool:

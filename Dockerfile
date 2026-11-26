@@ -1,10 +1,12 @@
-FROM python:3.11-slim
+# Docker Official Image from Amazon ECR Public avoids Docker Hub resolution failures.
+FROM public.ecr.aws/docker/library/python:3.11-slim
 
 WORKDIR /app
 
 # Install dependencies
 COPY app/requirements.txt .
-RUN pip cache purge && pip install --no-cache-dir -r requirements.txt
+ARG PIP_INDEX_URL=https://pypi.org/simple
+RUN pip cache purge && pip install --no-cache-dir --index-url "$PIP_INDEX_URL" -r requirements.txt
 
 # Copy application code and local model fallback
 COPY app/ .

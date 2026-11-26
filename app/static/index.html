@@ -305,6 +305,63 @@
 
           <!-- Sub-tab A: Credential Config -->
           <div id="channelSubConfig">
+          <div class="glass-card" style="margin-bottom:16px;">
+            <div class="card-header">
+              <div class="card-title-group">
+                <span class="card-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+                </span>
+                <div>
+                  <h2 class="card-title">模型列表</h2>
+                  <div class="card-sub">上传 JSON 后立即刷新模型，并持久化到 ./data/vertexModels.json</div>
+                </div>
+              </div>
+            </div>
+            <p class="card-sub" style="margin-bottom:12px;line-height:1.7;">支持 <code>{&quot;models&quot;:[&quot;...&quot;]}</code> 结构，也兼容旧版 <code>{&quot;vertex_express_models&quot;:[&quot;...&quot;]}</code>。上传前会校验格式，文件不超过 2MB。</p>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+              <label class="btn btn-ghost" style="cursor:pointer;margin:0;">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4"/><path d="m7 9 5-5 5 5"/><path d="M4 20h16"/></svg>
+                选择 JSON
+                <input id="modelUploadInput" type="file" accept=".json,application/json" style="display:none" />
+              </label>
+              <button class="btn btn-primary" type="button" onclick="uploadModelsJson()">上传并更新</button>
+              <span id="modelUploadHint" class="card-sub"></span>
+            </div>
+            <div style="height:1px;background:var(--border);margin:14px 0;"></div>
+            <div class="card-sub" style="margin-bottom:2px;">下载官方模型列表</div>
+<div class="star-download-stack">
+          <button id="sky-download-jsdelivr" class="sky-button" type="button" onclick="downloadModelsSource('jsdelivr')" aria-label="从 jsdelivr 下载模型列表">
+            <canvas class="sky-stars" aria-hidden="true"></canvas>
+            <svg class="sky-orbit" viewBox="0 0 100 36" aria-hidden="true">
+              <defs>
+                <linearGradient id="skyInfinity1" x1="0" x2="1"><stop stop-color="#9cb3ff"/><stop offset=".45" stop-color="#f2f0ff"/><stop offset=".72" stop-color="#d8c8fb"/><stop offset="1" stop-color="#8fbbef"/></linearGradient>
+                <filter id="skyInfinityGlow1" x="-25%" y="-70%" width="150%" height="240%"><feGaussianBlur stdDeviation="1.2"/></filter>
+              </defs>
+              <path class="sky-orbit-halo" stroke="url(#skyInfinity1)" filter="url(#skyInfinityGlow1)" d="M 23 18 C 23 6, 43 6, 50 18 C 57 30, 77 30, 77 18 C 77 6, 57 6, 50 18 C 43 30, 23 30, 23 18 Z"/>
+              <path class="sky-orbit-core" stroke="url(#skyInfinity1)" d="M 23 18 C 23 6, 43 6, 50 18 C 57 30, 77 30, 77 18 C 77 6, 57 6, 50 18 C 43 30, 23 30, 23 18 Z"/>
+              <path class="sky-wisp-glow" stroke="url(#skyInfinity1)" stroke-linecap="round" d="M 23 18 C 23 6, 43 6, 50 18 C 57 30, 77 30, 77 18 C 77 6, 57 6, 50 18 C 43 30, 23 30, 23 18 Z"/>
+              <path class="sky-wisp" stroke="#ffffff" stroke-linecap="round" d="M 23 18 C 23 6, 43 6, 50 18 C 57 30, 77 30, 77 18 C 77 6, 57 6, 50 18 C 43 30, 23 30, 23 18 Z"/>
+            </svg>
+          </button>
+          <span class="star-download-label">jsdelivr</span>
+          <button id="sky-download-github" class="sky-button" type="button" onclick="downloadModelsSource('github')" aria-label="从 github 下载模型列表">
+            <canvas class="sky-stars" aria-hidden="true"></canvas>
+            <svg class="sky-orbit" viewBox="0 0 100 36" aria-hidden="true">
+              <defs>
+                <linearGradient id="skyInfinity2" x1="0" x2="1"><stop stop-color="#9cb3ff"/><stop offset=".45" stop-color="#f2f0ff"/><stop offset=".72" stop-color="#d8c8fb"/><stop offset="1" stop-color="#8fbbef"/></linearGradient>
+                <filter id="skyInfinityGlow2" x="-25%" y="-70%" width="150%" height="240%"><feGaussianBlur stdDeviation="1.2"/></filter>
+              </defs>
+              <path class="sky-orbit-halo" stroke="url(#skyInfinity2)" filter="url(#skyInfinityGlow2)" d="M 23 18 C 23 6, 43 6, 50 18 C 57 30, 77 30, 77 18 C 77 6, 57 6, 50 18 C 43 30, 23 30, 23 18 Z"/>
+              <path class="sky-orbit-core" stroke="url(#skyInfinity2)" d="M 23 18 C 23 6, 43 6, 50 18 C 57 30, 77 30, 77 18 C 77 6, 57 6, 50 18 C 43 30, 23 30, 23 18 Z"/>
+              <path class="sky-wisp-glow" stroke="url(#skyInfinity2)" stroke-linecap="round" d="M 23 18 C 23 6, 43 6, 50 18 C 57 30, 77 30, 77 18 C 77 6, 57 6, 50 18 C 43 30, 23 30, 23 18 Z"/>
+              <path class="sky-wisp" stroke="#ffffff" stroke-linecap="round" d="M 23 18 C 23 6, 43 6, 50 18 C 57 30, 77 30, 77 18 C 77 6, 57 6, 50 18 C 43 30, 23 30, 23 18 Z"/>
+            </svg>
+          </button>
+          <span class="star-download-label">github</span>
+        </div>
+            </div>
+          </div>
+
           <!-- Priority Channel Selector -->
           <div class="channel-cards">
             <button class="channel-choice active" id="chExpress" onclick="selectChannel('api_key')">

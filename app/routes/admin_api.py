@@ -26,7 +26,7 @@ from cookie_auth import validate_cookie
 from live_tracker import live_tracker
 from logger import call_recorder, rt_logger, stats
 from metrics_store import key_fingerprint, metrics_store
-from model_loader import get_express_models, get_model_categories
+from model_loader import get_express_models, get_model_categories, replace_models_config
 from models import OpenAIMessage, OpenAIRequest
 from runtime_state import app_state
 from synthetic_wrapper import create_sandbox_spec, supports_stream_fc_args
@@ -418,6 +418,31 @@ async def set_express_key_project(body: KeyProjectBody, _auth: bool = Depends(re
     payload = _express_keys_payload()
     payload["status"] = "success"
     return JSONResponse(content=payload)
+
+
+class ModelsUploadBody(BaseModel):
+    content: str
+
+
+@router.post("/api/models/upload")
+async def upload_models_file(body: ModelsUploadBody, _auth: bool = Depends(require_auth)):
+    if len(body.content.encode("utf-8")) > 2 * 1024 * 1024:
+        return JSONResponse(status_code=400, content={"error": "文件太大，最大 2MB。"})
+    try:
+        data = json.loads(body.content)
+    except json.JSONDecodeError as exc:
+        return JSONResponse(status_code=400, content={"error": f"JSON 解析失败：{exc}"})
+    if not isinstance(data, dict):
+        return JSONResponse(status_code=400, content={"error": "JSON 根节点必须是对象。"})
+    models = data.get("models", data.get("vertex_express_models"))
+    if (not isinstance(models, list) or not models
+            or not all(isinstance(model, str) and model.strip() for model in models)):
+        return JSONResponse(status_code=400, content={"error": "models 必须是非空字符串数组。"})
+    saved = await replace_models_config({"models": models})
+    if saved is None:
+        return JSONResponse(status_code=500, content={"error": "保存模型列表失败，原文件未覆盖。"})
+    return JSONResponse(content={"status": "success", "count": len(saved["models"])})
+
 
 
 class CookieSetting(BaseModel):
