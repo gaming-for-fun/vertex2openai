@@ -16,6 +16,7 @@ FALLBACK_MODELS_CONFIG_URLS = [
 ]
 
 _LOCAL_MODEL_FILE_CANDIDATES = [
+    Path("/data/vertexModels.json"),
     Path("/app/data/vertexModels.json"),
     Path.cwd() / "vertexModels.json",
     Path(__file__).resolve().parent / "vertexModels.json",
@@ -24,7 +25,7 @@ _LOCAL_MODEL_FILE_CANDIDATES = [
 
 
 def _models_config_write_target() -> Path:
-    state_dir = Path(os.environ.get("STATE_DIR", "/app/data" if Path("/app/data").is_dir() else "."))
+    state_dir = Path(os.environ.get("STATE_DIR", "/data" if Path("/data").is_dir() else "/app/data"))
     return state_dir / "vertexModels.json"
 
 _EMPTY_CONFIG: Dict[str, Any] = {
