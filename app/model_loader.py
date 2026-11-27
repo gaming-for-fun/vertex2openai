@@ -22,6 +22,11 @@ _LOCAL_MODEL_FILE_CANDIDATES = [
     Path(__file__).resolve().parent.parent / "vertexModels.json",
 ]
 
+
+def _models_config_write_target() -> Path:
+    state_dir = Path(os.environ.get("STATE_DIR", "/app/data" if Path("/app/data").is_dir() else "."))
+    return state_dir / "vertexModels.json"
+
 _EMPTY_CONFIG: Dict[str, Any] = {
     "models": [],
     "categories": [],
@@ -344,7 +349,7 @@ async def replace_models_config(data: object) -> Optional[Dict[str, Any]]:
     normalized = _normalize_models_config(data)
     if normalized is None:
         return None
-    target = Path("/app/data/vertexModels.json") if Path("/app/data").is_dir() else Path(__file__).resolve().parent.parent / "vertexModels.json"
+    target = _models_config_write_target()
     target.parent.mkdir(parents=True, exist_ok=True)
     temporary = target.with_suffix(".json.tmp")
     try:
